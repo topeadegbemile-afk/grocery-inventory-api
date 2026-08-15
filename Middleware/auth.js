@@ -1,0 +1,44 @@
+const jwt = require('jsonwebtoken');
+const User = require('../Models/Users');
+
+// Protect routes
+exports.protect = async (req, res, next) => {
+    try {
+        // Get token from Authorization header
+        const authHeader = req.headers.authorization;
+
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+            return res.status(401).json({
+                message: 'Not authorized. No token provided.'
+            });
+        }
+
+        // Extract token
+        const token = authHeader.split(' ')[1];
+
+        // Verify token
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        // Find user from token
+        const user = await User.findById(decoded.id).select('-password');
+
+        if (!user) {
+            return res.status(401).json({
+                message: 'User no longer exists.'
+            });
+        }
+
+        // Attach user to request
+        req.user = user;
+
+        next();
+
+    } catch (error) {
+        console.error('Authentication error:', error.message);
+
+        return res.status(401).json({
+            message: 'Not authorized. Invalid or expired token.'
+        });
+    }
+};
+

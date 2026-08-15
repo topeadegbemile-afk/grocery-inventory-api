@@ -1,2 +1,9 @@
 node_modules/
+<<<<<<< HEAD
 .env
+=======
+.env
+.env.*
+!.env.example
+npm-debug.log*
+>>>>>>> 290e4c880cd8611a08879769956edb0f9631e4c7
